@@ -1,0 +1,2 @@
+# ASUS Omni Unified 4-in-1 Receiver (Mouse + Keyboard + Cetra 96kHz Audio + 32kHz Mic)
+SUBSYSTEM=="usb", ATTR{idVendor}=="2fe3", ATTR{idProduct}=="0005", MODE="0666", TAG+="uaccess"

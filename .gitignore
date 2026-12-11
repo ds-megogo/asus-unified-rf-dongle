@@ -1,0 +1,18 @@
+# Build outputs
+*.o
+*.elf
+*.bin
+*.hex
+*.map
+
+# Local user configuration & backups (never commit personal MACs or pairing records)
+host/config.json
+*3f000*.bin
+*.btsnoop
+*.btmon.txt
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/

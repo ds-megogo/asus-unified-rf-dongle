@@ -1,0 +1,16 @@
+[Unit]
+Description=ASUS Omni Unified 4-in-1 Audio & Mic Daemon (ROG Cetra 96kHz Stereo + 32kHz Mic)
+After=pipewire.service pipewire-pulse.service
+Wants=pipewire.service pipewire-pulse.service
+
+[Service]
+Type=simple
+# Replace %h/asus-unified-rf-dongle with the path where you cloned this repo
+WorkingDirectory=%h/asus-unified-rf-dongle/host
+ExecStart=/usr/bin/python3 -u %h/asus-unified-rf-dongle/host/omni_audio_daemon.py --mode music --duration 0
+Restart=always
+RestartSec=3
+TimeoutStopSec=5
+
+[Install]
+WantedBy=default.target

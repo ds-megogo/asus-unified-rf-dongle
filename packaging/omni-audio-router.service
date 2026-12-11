@@ -1,0 +1,17 @@
+[Unit]
+Description=Automatic PipeWire Audio Router (ROG Cetra 1-bud/2-bud + USB Hub + Laptop)
+After=pipewire.service pipewire-pulse.service
+Wants=pipewire.service pipewire-pulse.service
+
+[Service]
+Type=simple
+# Edit host/omni_audio_router.py device names to match your PipeWire sinks/sources,
+# and add --managed-routing to omni-unified-audio.service when using this router.
+WorkingDirectory=%h/asus-unified-rf-dongle/host
+ExecStart=/usr/bin/python3 -u %h/asus-unified-rf-dongle/host/omni_audio_router.py
+Restart=always
+RestartSec=2
+TimeoutStopSec=5
+
+[Install]
+WantedBy=default.target
