@@ -92,3 +92,20 @@ We went through four iterations before finding the exact root causes by disassem
 ### Problem G: Black Omni vs White Omni Pairing (`0x3F000`)
 - **Finding**: Both Black (mouse-bundled) and White (keyboard-bundled) ASUS Omni receivers share identical `nRF52820` silicon and `V02_00_06` bootloaders. However, the keyboard-bundled White Omni shipped with all-zero bytes in `0x3F000[12..23]` (where the mouse-bundled Black Omni stored its 12-byte ASCII serial) and resisted fresh `HKPR` mouse pairing even after echoing the pairing record.
 - **Fix / Workaround**: Added checksum-validated `CMD 0x08` (`esb_omni_write_flash_rec`) so an already-paired `0x3F000` record can be backed up or migrated cleanly between Omni dongles (and pairing peripherals on stock firmware before flashing avoids re-pairing altogether).
+
+---
+
+## 5. Reverse-Engineering Toolkit (If You Fork This for Other Hardware)
+
+End users installing this baseline on the supported hardware do **not** need any RF test gear. If you fork this project to support a different 2.4 GHz headset, mouse, keyboard, or USB receiver, these are the tools that actually made the reverse-engineering work:
+
+- **Wideband 2.4 GHz SDR (HackRF One, 20 Msps)**:
+  - Used at the start of the project to capture raw 20 Msps IQ over the air from the stock Cetra 2.4 GHz dongle and confirm its physical layer was standard BLE 1M/2M GFSK — proving the `nRF52820` radio inside the ASUS Omni could physically speak to the earbuds before writing any firmware.
+  - Used again during bring-up when our bare-metal BLE central failed to complete extended-advertising connections: measuring exact over-the-air packet edges (`AUX_ADV_IND` duration `417.50 µs`, `AUX_CONN_REQ` duration `368.50 µs`, edge-to-edge gap `136.25 µs`, and carrier frequency offset) pinpointed the turnaround timing bug that unblocked the connection.
+- **Linux Bluetooth & USB tracing (`btmon`, `usbmon`, Wireshark)**:
+  - `btmon` captures between the stock Cetra dongle and earbuds exposed the Airoha L2CAP `0x0101` control channel and vendor LLCP `0xE0`/`0xE1`/`0xE2`/`0xE4` Air-CIS negotiation.
+  - USB HID/control captures of ASUS's updater (`peripheral_fwu_pro.exe`) documented the `0b05:1acf` bootloader command set.
+- **ARM Thumb-2 disassembly (`arm-none-eabi-objdump` / Ghidra)**:
+  - Disassembling the stock Omni receiver firmware (`stock-7.00.02`) was essential for recovering the exact `UNIFY_C` `0x55 0xD5 0x02` TDM slot-sync formula, the 18-group ESB channel table, the `300 ms` `0xD5` keyboard RGB keepalive, the `HKPR` pairing record layout at `0x3F000`, and the trailing `0xD0` mouse-to-keyboard sub-report format.
+- **A spare donor dongle**:
+  - Having a second ASUS Omni receiver on hand meant we could keep a known-good backup dongle untouched while developing and testing on the first unit.
